@@ -8,7 +8,7 @@
  *  - Everything else under /api/ (orders, tracking, ADMIN) and /admin: never
  *    touched or cached - always goes straight to the network.
  */
-const CACHE = "rahma-v1";
+const CACHE = "rahma-v3";
 const SHELL = [
   "/", "/index.html", "/style.css", "/app.js", "/dom.js", "/img/logo.svg", "/img/placeholder.svg",
   "/img/kofta.svg", "/img/kebab.svg", "/img/tarb.svg", "/img/shabaka.svg", "/img/shish.svg", "/img/chicken.svg",
