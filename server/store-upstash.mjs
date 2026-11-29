@@ -16,12 +16,28 @@ import { Redis } from "@upstash/redis";
 
 const PREFIX = "rahma:";
 
+/**
+ * Find the REST url/token that the Vercel Upstash integration injected. The variable names depend on the
+ * "Custom Environment Variable Prefix" chosen at connect time (e.g. KV_REST_API_URL, STORAGE_KV_REST_API_URL,
+ * UPSTASH_REDIS_REST_URL ...), so we accept any pair NAME_URL / NAME_TOKEN with the same prefix.
+ * Read-only tokens are never used.
+ */
+export function findRedisEnv(env = process.env) {
+  const urlKeys = Object.keys(env).filter((k) => /(REST_API_URL|REST_URL)$/.test(k) && env[k]);
+  // explicit names first, then any other match
+  urlKeys.sort((x, y) => Number(/^(UPSTASH_REDIS_REST_URL|KV_REST_API_URL)$/.test(y)) - Number(/^(UPSTASH_REDIS_REST_URL|KV_REST_API_URL)$/.test(x)));
+  for (const uk of urlKeys) {
+    const tk = uk.replace(/URL$/, "TOKEN");
+    if (env[tk] && !/READ_ONLY/.test(tk)) return { url: env[uk], token: env[tk] };
+  }
+  return null;
+}
+
 /** Build the Redis client from environment variables (credentials never appear in code). */
 export function redisFromEnv(env = process.env) {
-  const url = env.UPSTASH_REDIS_REST_URL || env.KV_REST_API_URL;
-  const token = env.UPSTASH_REDIS_REST_TOKEN || env.KV_REST_API_TOKEN;
-  if (!url || !token) throw new Error("Redis is not configured: set UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN (or KV_REST_API_URL / KV_REST_API_TOKEN)");
-  return new Redis({ url, token, automaticDeserialization: false });
+  const found = findRedisEnv(env);
+  if (!found) throw new Error("Redis is not configured: connect an Upstash Redis database to this Vercel project, then redeploy");
+  return new Redis({ url: found.url, token: found.token, automaticDeserialization: false });
 }
 
 const escapeGlob = (s) => s.replace(/[\\*?[\]]/g, "\\$&");
