@@ -1,0 +1,19 @@
+{
+  "name": "mashwayat-el-rahma",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Ordering PWA for Mashwayat El Rahma (kebab shop): WhatsApp orders + admin panel + stats",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "node tools/dev-server.mjs",
+    "test": "node tests/run-tests.mjs && node tests/run-tests.mjs --redis",
+    "assets": "python3 tools/make_assets.py public/img"
+  },
+  "dependencies": {
+    "@netlify/blobs": "^8.1.0",
+    "@upstash/redis": "^1.41.1"
+  }
+}
