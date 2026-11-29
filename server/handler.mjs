@@ -187,7 +187,9 @@ const isImage = (buf) => {
 export function createHandler(getStoreFn) {
   return async function handler(req, context) {
     const url = new URL(req.url);
-    const path = url.pathname.replace(/^\/api\/?/, "").replace(/\/+$/, "");
+    // On Vercel, vercel.json rewrites /api/<x> to /api/index?__p=<x>; elsewhere the real path is used.
+    const rewritten = url.searchParams.get("__p");
+    const path = (rewritten !== null ? rewritten : url.pathname.replace(/^\/api\/?/, "")).replace(/^\/+|\/+$/g, "");
     const method = req.method.toUpperCase();
     const ip = clientIp(req, context);
 
